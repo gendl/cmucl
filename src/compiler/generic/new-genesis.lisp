@@ -2143,10 +2143,10 @@
 
 (defun lookup-special-symbol (name)
   (cond
-    #+(or sparc x86 amd64)
+    #+(or sparc ppc x86 amd64)
     ((string= name "closure_tramp")
      (lookup-assembler-reference 'vm::closure-tramp))
-    #+(or sparc x86 amd64)
+    #+(or sparc ppc x86 amd64)
     ((string= name "undefined_tramp")
      (lookup-assembler-reference 'vm::undefined-tramp))
     (t
@@ -2177,9 +2177,9 @@
   #+(or sparc ppc)
   (progn
     (cold-register-foreign-linkage (vm::extern-alien-name "call_into_c") :code)
-    #-sparc
+    #-(or sparc ppc)
     (cold-register-foreign-linkage (vm::extern-alien-name "undefined_tramp") :data)
-    #-sparc
+    #-(or sparc ppc)
     (cold-register-foreign-linkage (vm::extern-alien-name "closure_tramp") :data)
     ))
 

@@ -142,13 +142,7 @@
       (inst cmpwi type function-header-type)
       (move lip function)
       (inst beq normal-fn)
-      ;; For the linkage-table stuff, we need to look up the address
-      ;; from the linkage table instead of using the address directly.
-      (inst lr lip  (make-fixup (extern-alien-name "closure_tramp")
-				#-linkage-table :foreign
-				#+linkage-table :foreign-data))
-      #+linkage-table
-      (loadw lip lip)
+      (inst lr lip (make-fixup 'closure-tramp :assembly-routine))
       (emit-label normal-fn)
       ;;PRM:FIXME? Order of following stores is reversed in SBCL
       (storew function fdefn fdefn-function-slot other-pointer-type)
@@ -163,13 +157,7 @@
   (:results (result :scs (descriptor-reg)))
   (:generator 38
     (storew null-tn fdefn fdefn-function-slot other-pointer-type)
-    ;; For the linkage-table stuff, we need to look up the address
-    ;; from the linkage table instead of using the address directly.
-    (inst lr temp  (make-fixup (extern-alien-name "undefined_tramp")
-			       #-linkage-table :foreign
-			       #+linkage-table :foreign-data))
-    #+linkage-table
-    (loadw temp temp)
+    (inst lr temp (make-fixup 'undefined-tramp :assembly-routine))
     (storew temp fdefn fdefn-raw-addr-slot other-pointer-type)
     (move result fdefn)))
 
