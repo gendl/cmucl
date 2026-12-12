@@ -11,8 +11,6 @@
 #define _current_binding_stack_pointer current_binding_stack_pointer
 #define _current_control_stack_pointer current_control_stack_pointer
 #define _current_control_frame_pointer current_control_frame_pointer
-#define _undefined_tramp undefined_tramp
-#define _closure_tramp closure_tramp
 #define _function_end_breakpoint_guts function_end_breakpoint_guts
 #define _function_end_breakpoint_trap function_end_breakpoint_trap
 #define _function_end_breakpoint_end function_end_breakpoint_end
@@ -466,60 +464,6 @@ lra:
 	blr
 
 	SET_SIZE(call_into_c)
-
-	GFUNCDEF(xundefined_tramp)
-	.globl _undefined_tramp
-	.byte 0
-_undefined_tramp:	
-	.byte 0, 0, type_FunctionHeader
-	.long _undefined_tramp	/* self slot */
-	.long NIL		/* next slot */
-	.long NIL		/* name slot */
-	.long NIL		/* arglist slot */
-	.long NIL		/* type slot */
-
-	twllei reg_ZERO,trap_Cerror
-        /* Number of argument bytes */
-	.byte 4
-	.byte UNDEFINED_SYMBOL_ERROR
-        /* Escape to create 16bit number from following two bytes, 
-	   in little-endian order */
-	.byte 254
-	.byte SC_OFFSET_LO(sc_DescriptorReg, reg_FDEFN_NUM)
-	.byte SC_OFFSET_HI(sc_DescriptorReg, reg_FDEFN_NUM)
-	/*
-	.byte sc_DescriptorReg+0x40
-	.byte 1
-	*/
-	.align 2
-1:	lwz reg_CODE,FDEFN_RAW_ADDR_OFFSET(reg_FDEFN)
-	la reg_LIP,FUNCTION_CODE_OFFSET(reg_CODE)
-	mtctr reg_LIP
-	bctr
-
-	mr reg_CSP, reg_CFP
-	b 1b
-	
-	SET_SIZE(xundefined_tramp)
-
-	GFUNCDEF(xclosure_tramp)
-	.globl _closure_tramp
-	.byte 0
-_closure_tramp:
-	.byte 0,0,type_FunctionHeader	/* Header */
-	.long _closure_tramp
-	.long NIL 
-	.long NIL
-	.long NIL
-	.long NIL
-
-	lwz reg_LEXENV,FDEFN_FUNCTION_OFFSET(reg_FDEFN)
-	lwz reg_CODE,CLOSURE_FUNCTION_OFFSET(reg_LEXENV)
-	la reg_LIP,FUNCTION_CODE_OFFSET(reg_CODE)
-	mtctr reg_LIP
-	bctr
-
-	SET_SIZE(xclosure_tramp)
 
 /*
  * Function-end breakpoint magic.  See MAKE-BOGUS-LRA in

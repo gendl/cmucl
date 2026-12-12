@@ -150,15 +150,8 @@
   (:translate make-fdefn)
   (:generator 37
     (with-fixed-allocation (result pa-flag temp fdefn-type fdefn-size)
-      ;; For the linkage-table stuff, we need to look up the address
-      ;; of undefined_tramp from the linkage table instead of using
-      ;; the address directly.
       ()
-      (inst lr temp  (make-fixup (extern-alien-name "undefined_tramp")
-				 #-linkage-table :foreign
-				 #+linkage-table :foreign-data))
-      #+linkage-table
-      (loadw temp temp)
+      (inst lr temp (make-fixup 'undefined-tramp :assembly-routine))
       (storew name result fdefn-name-slot other-pointer-type)
       (storew null-tn result fdefn-function-slot other-pointer-type)
       (storew temp result fdefn-raw-addr-slot other-pointer-type))))

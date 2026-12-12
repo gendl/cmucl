@@ -2199,14 +2199,7 @@ signal_space_p(lispobj obj)
 #endif    
 }
 
-#if defined(ppc)
-/*
- * The assembly code defines these as functions, so we make them
- * functions.  We only care about their addresses anyway.
- */
-extern char closure_tramp();
-extern char undefined_tramp();
-#elif defined(sparc)
+#if defined(sparc) || defined(ppc)
 /* closure tramp and undefined tramp are Lisp assembly routines */
 #elif (defined(i386) || defined(__x86_64))
 /* undefined tramp are Lisp assembly routines */
@@ -7335,26 +7328,18 @@ verify_space(lispobj * start, size_t words)
 	    } else {
 		/* Verify that it points to another valid space */
 		if (!to_readonly_space && !to_static_space 
-#if defined(ppc)
-
-		    && !((thing == (int) &closure_tramp) ||
-                         (thing == (int) &undefined_tramp))
-#elif defined(sparc) || defined(i386) || defined(__x86_64)
+#if defined(sparc) || defined(ppc) || defined(i386) || defined(__x86_64)
                     /* Nothing for since these are Lisp assembly routines */
 #else
 		    && thing != (int) &undefined_tramp
 #endif
 		    ) {
-#if !(defined(sparc) || defined(i386) || defined(__x86_64))
+#if !(defined(sparc) || defined(ppc) || defined(i386) || defined(__x86_64))
 		    fprintf(stderr,
 			    "*** Ptr %lx @ %lx sees Junk (undefined_tramp = %lx)",
 			    (unsigned long) thing, (unsigned long) start,
 			    (unsigned long) &undefined_tramp);
 #endif                    
-#if defined(ppc)
-                    fprintf(stderr, " (closure_tramp = %lx)",
-			    (unsigned long) &closure_tramp);
-#endif
                     fprintf(stderr, "\n");
 		    print_ptr(start);
 		}
